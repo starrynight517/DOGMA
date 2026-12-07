@@ -1,0 +1,92 @@
+{
+  "protocol_id": "gse156476_perturb_open_set_v1",
+  "frozen_at_utc": "2026-07-27T04:49:19Z",
+  "dataset": {
+    "accession": "GSE156476",
+    "system": "activated primary human CD4 T cells from three biological donors",
+    "modalities": [
+      "single-cell ATAC peaks",
+      "chromVAR motif z-scores derived from ATAC",
+      "37 DSB-normalized antibody tags including one isotype control",
+      "CRISPR condition hashtags",
+      "genetic donor calls"
+    ],
+    "perturbations": [
+      "CD4",
+      "CD3E",
+      "CD3E+CD4",
+      "ZAP70",
+      "NFKB2"
+    ],
+    "control": "NTC"
+  },
+  "question": "Can DOGMA abstention recognize a perturbation family absent from the reference and reduce error when transporting an entirely hidden query-side protein panel?",
+  "split": {
+    "outer_unit": "test donor x unseen perturbation family",
+    "outer_blocks": 15,
+    "reference_calibration_roles": "For each test donor, the other two donors are alternated as reference and calibration donors, producing two role replicates per outer block.",
+    "unknown_definition": "All cells carrying the held-out CRISPR target family are unknown. The target family is absent from reference cells and from all threshold/reliability fitting.",
+    "inner_pseudo_unknown": "Each other non-NTC target is removed in turn from the reference and treated as unknown in the calibration donor. The outer unknown family is excluded from every inner simulation.",
+    "representation_fit": "Peak TF-IDF/SVD and motif scaling/PCA are fit only on NTC cells from the reference donor. Query donors and perturbation labels cannot shape the representation.",
+    "statistical_unit": "donor x outer unknown family; cells are not biological replicates"
+  },
+  "candidate_and_evidence": {
+    "candidate_edges": "top-15 cosine neighbors in reference-donor peak-LSI space",
+    "mnn_distance_score": "mean peak-LSI cosine similarity to the fixed candidate neighbors",
+    "dogma_sources": [
+      "peak candidate similarity",
+      "chromVAR motif similarity evaluated on the same candidate edges",
+      "peak-versus-motif neighbor-set Jaccard agreement"
+    ],
+    "source_calibration": "A separate univariate logistic calibrator maps each raw source to P(known) using only inner pseudo-unknown simulations.",
+    "source_reliability": "Beta(1 + sum block balanced accuracies, 1 + sum block errors), with each inner target simulation contributing one unit.",
+    "fusion": "dogma signed-logit evidence contribution with outlier_prior=0.05; no test-set tuning",
+    "matched_learned_fusion": "logistic regression using exactly the same three raw evidence sources"
+  },
+  "baselines": [
+    "peak MNN distance",
+    "motif distance",
+    "diagonal Mahalanobis distance to the nearest known perturbation centroid",
+    "multinomial-logit energy",
+    "maximum softmax probability",
+    "matched learned fusion"
+  ],
+  "query_side_holdout": {
+    "hidden_modality": "all 36 non-isotype ADTs",
+    "allowed_reference_use": "reference-donor ADTs may be carried over peak candidate edges",
+    "forbidden_use": "no test-donor ADT may enter representation, edge construction, evidence calibration, reliability estimation, threshold selection, or abstention scoring"
+  },
+  "primary_metrics": [
+    "macro AUROC for unseen perturbation detection",
+    "known-state retention and unknown recall at a calibration-known 90% retention threshold",
+    "selective ADT transport AURC at coverages 0.25, 0.50, 0.75, 1.00"
+  ],
+  "secondary_metrics": [
+    "AUPRC",
+    "uncertainty versus held-out ADT departure from donor-matched NTC",
+    "direct CD4/CD3 protein-effect sanity checks",
+    "per-target and per-donor results"
+  ],
+  "gates": {
+    "component_increment": "DOGMA-minus-MNN macro AUROC 95% block-bootstrap lower bound > 0 and MNN-minus-DOGMA ADT AURC improvement lower bound > 0.",
+    "framework_increment": "In addition to the component gate, DOGMA must beat the best matched non-DOGMA baseline per outer block on both AUROC and ADT AURC with 95% paired block-bootstrap lower bounds > 0.",
+    "known_retention": "macro known-state retention >= 0.80 at the frozen threshold",
+    "interpretation_if_failed": "Report a negative or feasibility result. Do not retune on these outer blocks. This experiment is an abstention adapter audit, not proof of the full DOGMA transport framework."
+  },
+  "fixed_hyperparameters": {
+    "peak_max_features": 20000,
+    "peak_svd_components_including_depth": 21,
+    "peak_components_used_after_depth_drop": 20,
+    "motif_max_features": 256,
+    "motif_pca_components": 20,
+    "neighbors": 15,
+    "outlier_prior": 0.05,
+    "known_threshold_quantile": 0.10,
+    "bootstrap_replicates": 5000,
+    "seed": 42
+  },
+  "baseline_scope_notes": {
+    "scArches_scPoli": "Not a modality-matched baseline: GSE156476 has no RNA count modality, while the relevant conditional count models are defined for gene expression. Feeding ATAC peaks as genes would change the model rather than provide a fair baseline.",
+    "Symphony": "Conceptually possible after a frozen ATAC-LSI transform, but its mapping score is represented here by the matched latent-space MNN, centroid and classifier-confidence baselines. A separate Symphony run is not a prerequisite for this pilot and cannot create an independent modality."
+  }
+}

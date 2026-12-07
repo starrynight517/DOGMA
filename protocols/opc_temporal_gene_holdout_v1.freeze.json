@@ -1,0 +1,7 @@
+{
+  "protocol_id": "opc-temporal-gene-holdout-v1",
+  "protocol_path": "protocols/opc_temporal_gene_holdout_v1.DRAFT.json",
+  "frozen_at_utc": "2026-07-27T04:39:18Z",
+  "authorization": "User explicitly approved execution of all prioritized directions on 2026-07-27.",
+  "outcome_values_opened_before_freeze": false
+}

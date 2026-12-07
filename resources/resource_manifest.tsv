@@ -1,0 +1,27 @@
+category	status	resource_id	canonical_name	purpose	expected_path_or_source	included
+core_dataset	used	070b36c0-773a-45d7-ac44-92f690aee9ca	Chimpanzee dlPFC	Graph 1	data/datasets/graph1/Chimpanzee.h5ad	no
+core_dataset	used	0e1c7067-8833-4f54-8847-ad7d33d09c10	Mouse OPC lifespan	Graph 1	data/datasets/graph1/Mus musculus.h5ad	no
+core_dataset	used	85128368-027a-4681-8abc-b1f6bd31a33b	Marmoset dlPFC	Graph 1	data/datasets/graph1/sources/Marmoset_dlPFC.h5ad	no
+aux_dataset	downloaded_not_formal_domain	787138a6-a421-444e-8ae5-537c1842e70c	Marmoset M1 non-neuron	Graph 1 auxiliary	data/datasets/graph1/sources/Marmoset_M1_non_neuron.h5ad	no
+core_dataset	used	0d2ee4ac-05ee-40b2-afb6-ebb584caa867	Tabula Sapiens Lung	Graph 2	data/datasets/graph2/Lung.h5ad	no
+core_dataset	used	a357414d-2042-4eb5-95f0-c58604a18bdd	Tabula Sapiens Small Intestine	Graph 2	data/datasets/graph2/Small Intestine.h5ad	no
+core_dataset	used	55cf0ea3-9d2b-4294-871e-bb4b49a79fc7	Tabula Sapiens Tongue	Graph 2	data/datasets/graph2/Tongue.h5ad	no
+core_dataset	used	983d5ec9-40e8-4512-9e65-a572a9c486cb	Tabula Sapiens Human Blood	Graph 3	data/datasets/graph3/Human_blood.h5ad	no
+core_dataset	used	e374c7eb-d99f-4196-adb3-726eb89a37d1	Macaque great-apes study	Graph 3	data/datasets/graph3/Macaque.h5ad	no
+core_dataset	used	b7a0cd4e-77c2-4ae6-9eb7-8945e27e93b8	Marmoset great-apes study	Graph 3	data/datasets/graph3/Marmoset.h5ad	no
+core_dataset	used	8d819c30-9759-41b4-9871-8acddfadb0bc	Mouse thymus multi-omic	Graph 3	data/datasets/graph3/Mouse_thymus.h5ad	no
+extended_dataset	used	GSE229169	Primate M1 multiome	External validation	GEO	no
+extended_dataset	used	GSE153056	ECCITE-seq	Causal/function validation	GEO	no
+extended_dataset	used	GSE156476	Perturb-ASAP	Open-set perturbation audit	GEO	no
+extended_dataset	used	GSE271304	Human thymus TissueTag/CITE	External thymus validation	GEO	no
+extended_dataset	used	GSE278572	Perturb-CITE	External perturbation validation	GEO	no
+extended_dataset	used	GSE216521;GSE216518;GSE217119	CellTag-multi	Clone transport pilot	GEO	no
+extended_dataset	stopped_before_download	GSE121708	scNMT gastrulation	Frozen planned protocol only	GEO	no
+knowledge	used	CL-v2026-06-08	Cell Ontology	Graph 1/3 ontology topology	data/cl.owl	no
+knowledge	used	HCAO-snapshot	Human Cell Atlas Ontology	Graph 2 ontology topology	data/hcao.owl	no
+knowledge	used	GO-basic-snapshot	Gene Ontology basic	GO200 features	data/dogma_code/graph2/go-basic.obo	no
+knowledge	used	NCBI-Gene-5-taxids	NCBI gene_info/gene2go subset	Gene and GO mapping	data/resources/go/	no
+knowledge	extended	Reactome-v97	Reactome pathways	Pathway benchmark	external resource	no
+knowledge	extended	WikiPathways+LR	WikiPathways and ligand-receptor sets	scPriorGraph baseline	external resource	no
+model_asset	extended	ESM1b-650M	ESM1b checkpoint and embeddings	SATURN/cross-species features	external resource	no
+workspace_prior	not_used	BioPrior-side-resources	HGNC/GENCODE/MSigDB/OmniPath/UniProt/JASPAR	Audited; no current DOGMA reference	ai/prior	no

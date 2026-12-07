@@ -1,0 +1,8 @@
+{
+  "Callithrix_jacchus|Macaca_mulatta": 1.0,
+  "Homo_sapiens|Macaca_mulatta": 1000.0,
+  "Callithrix_jacchus|Homo_sapiens": 1000.0,
+  "Macaca_mulatta|Mus_musculus": 1000.0,
+  "Homo_sapiens|Mus_musculus": 1000.0,
+  "Callithrix_jacchus|Mus_musculus": 1000.0
+}

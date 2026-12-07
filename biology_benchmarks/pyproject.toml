@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dogma-biology-benchmarks"
+version = "0.1.0"
+description = "Leakage-controlled biological validation tasks for DOGMA graphs"
+requires-python = ">=3.11"
+dependencies = [
+  "anndata",
+  "matplotlib",
+  "numpy",
+  "openpyxl",
+  "pandas",
+  "scipy",
+  "scikit-learn",
+  "torch",
+  "torch-geometric",
+]
+
+[project.scripts]
+dogma-bio-trajectory = "dogma_bio_bench.trajectory:main"
+dogma-bio-semantics = "dogma_bio_bench.semantic_transfer:main"
+dogma-bio-protein-transfer = "dogma_bio_bench.protein_transfer:main"
+dogma-bio-protein-context = "dogma_bio_bench.post_transcriptional:main"
+dogma-bio-protein-effects = "dogma_bio_bench.protein_effect_discovery:main"
+dogma-bio-function-figure = "dogma_bio_bench.make_function_discovery_figure:main"
+dogma-bio-virtual-flow = "dogma_bio_bench.virtual_flow:main"
+dogma-bio-minimal-panel = "dogma_bio_bench.minimal_panel:main"
+dogma-bio-lineage-fate = "dogma_bio_bench.lineage_fate:main"
+dogma-bio-application-figure = "dogma_bio_bench.make_application_figure:main"
+dogma-bio-full-cell-validation = "dogma_bio_bench.full_cell_validation:main"
+dogma-bio-external-human-thymus = "dogma_bio_bench.external_human_thymus:main"
+dogma-bio-external-figure = "dogma_bio_bench.make_external_validation_figure:main"
+dogma-bio-external-eccite-function = "dogma_bio_bench.external_eccite_function:main"
+dogma-bio-external-tcell-perturb = "dogma_bio_bench.external_tcell_perturb:main"
+dogma-bio-arrayed-cd25-validation = "dogma_bio_bench.arrayed_cd25_validation:main"
+dogma-bio-causal-function-figure = "dogma_bio_bench.make_causal_function_figure:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

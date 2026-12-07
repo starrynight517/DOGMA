@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data, runs, logs, checkpoints, and large binary artifacts
+/data/
+/external_data/
+/external_assets/
+/runs/
+/runs*/
+/run_logs/
+*.h5ad
+*.h5
+*.pt
+*.pth
+*.pkl
+*.npy
+*.npz
+*.parquet
+*.zarr/
+*.sqlite3
+*.owl
+*.obo
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

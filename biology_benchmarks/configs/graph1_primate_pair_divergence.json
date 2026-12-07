@@ -1,0 +1,5 @@
+{
+  "Callithrix_jacchus|Pan_troglodytes": 1.0,
+  "Callithrix_jacchus|Mus_musculus": 1000.0,
+  "Mus_musculus|Pan_troglodytes": 1000.0
+}

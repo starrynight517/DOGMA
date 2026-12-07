@@ -1,0 +1,124 @@
+{
+  "protocol_id": "dogma-main-table-prior-ladder-v1",
+  "schema_version": 1,
+  "status": "frozen_before_dogma_stage_scores",
+  "frozen_at_utc": "2026-07-28T13:37:00Z",
+  "authorization": "The user requested that the missing DOGMA Base, +GO, and +GO+Ontology cells be run using the main-table zero-shot DOGMA setup.",
+  "freeze_audit": "The native DOGMA main-table outcomes and all baseline fairness outcomes were known before this freeze. No DOGMA Base, +GO, or +GO+Ontology outcome under this protocol had been computed or inspected. An initial pre-score execution was blocked because raw rather than globally standardized PCA100/GO200 inputs failed the predeclared fairness-packet hash gate; the runner was corrected to call the exact existing fairness feature-view function, retested, and re-frozen before any stage metric was evaluated. This is a frozen post-hoc descriptive ablation, not a confirmatory untouched-test experiment.",
+  "question": "With each graph's validation-selected deterministic DOGMA zero-shot decoder fixed, what happens when only the prior transition term is replaced by identity, rebuilt GO topology, or rebuilt GO plus ontology topology?",
+  "runner": {
+    "path": "dogma_code/run_dogma_main_table_prior_ladder.py"
+  },
+  "formal": {
+    "artifacts": [
+      "runs/pca100_go200_dogma_20260726/graph1/frozen_transport_graph",
+      "runs/pca100_go200_dogma_20260726/graph2/frozen_transport_graph",
+      "runs/pca100_go200_dogma_20260726/graph3/frozen_transport_graph"
+    ],
+    "zero_summaries": [
+      "runs/pca100_data_only_zero_search_20260726/graph1/summary.json",
+      "runs/pca100_data_only_zero_search_20260726/graph2/summary.json",
+      "runs/pca100_data_only_zero_search_20260726/graph3/summary.json"
+    ],
+    "native_results": [
+      "runs/pca100_data_only_locked_test_20260726/graph1/zero_shot_test.csv",
+      "runs/pca100_data_only_locked_test_20260726/graph2/zero_shot_test.csv",
+      "runs/pca100_data_only_locked_test_20260726/graph3/zero_shot_test.csv"
+    ],
+    "prior_audit": "runs/main_table_aligned_prior_fairness_v2_r2/prior_audit.json",
+    "output_dir": "runs/dogma_main_table_prior_ladder_v1",
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA L20X",
+    "cpu_threads": 4,
+    "neighbors": 15,
+    "knn_block_size": 1024,
+    "native_tolerance": 1e-12,
+    "stages": [
+      "base",
+      "go",
+      "go_ontology",
+      "native_all"
+    ]
+  },
+  "decoder_params": {
+    "graph1": {
+      "alpha": 0.995,
+      "base_k": 50,
+      "base_view": "pca",
+      "bridge_scale": 0.001,
+      "clamp_seen": true,
+      "dogma_mode": "directed",
+      "local_k": 50,
+      "local_mix": 0.05,
+      "local_symmetric": false,
+      "local_temperature": 0.03,
+      "local_view": "pca_go2",
+      "score_temperature": 0.2,
+      "steps": 4
+    },
+    "graph2": {
+      "alpha": 0.999,
+      "base_k": 3,
+      "base_view": "pca",
+      "bridge_scale": 0.01,
+      "clamp_seen": true,
+      "dogma_mode": "directed",
+      "local_k": 15,
+      "local_mix": 0.0,
+      "local_symmetric": false,
+      "local_temperature": 0.03,
+      "local_view": "pca_go2",
+      "score_temperature": 0.05,
+      "steps": 80
+    },
+    "graph3": {
+      "alpha": 0.975,
+      "base_k": 3,
+      "base_view": "pca2_go",
+      "bridge_scale": 0.003,
+      "clamp_seen": false,
+      "dogma_mode": "directed",
+      "local_k": 15,
+      "local_mix": 0.05,
+      "local_symmetric": false,
+      "local_temperature": 0.2,
+      "local_view": "pca_go2",
+      "score_temperature": 0.05,
+      "steps": 12
+    }
+  },
+  "stage_contract": {
+    "shared_formula": "S_(t+1)=(1-alpha)S_0+alpha[((1-local_mix)P_stage+local_mix P_local)S_t] with the validation-selected seen-class clamp policy",
+    "base": "P_stage=I. This removes the prior transition while retaining the native initial score representation and any validation-locked 5% local smoother.",
+    "go": "P_stage=P_GO, the row-stochastic within-domain GO200 cosine top-15 transition from the exact baseline-fairness prior packet.",
+    "go_ontology": "P_stage is the per-source-row mean over active P_GO and P_Ontology views. P_Ontology is the directed top-15 expected compatibility transition from the train-safe ontology posterior.",
+    "native_all": "P_stage is the directed frozen DOGMA posterior transition with the graph-specific bridge scale. It must exactly reproduce the archived native result.",
+    "held_fixed": [
+      "PCA100+GO200 node feature artifact",
+      "paper-train seen-class reference scope",
+      "initial soft-kNN score view, k, and temperature",
+      "local graph view, k, temperature, symmetry, and mixture",
+      "diffusion alpha and iteration count",
+      "seen-class clamping policy",
+      "unseen paper-test metric scope"
+    ]
+  },
+  "known_native_results_at_freeze": {
+    "graph1": 0.726625201212155,
+    "graph2": 0.6449562587171075,
+    "graph3": 0.7886085548693114,
+    "arithmetic_macro": 0.7200633382661913
+  },
+  "statistics": {
+    "decoder": "deterministic",
+    "replicate_count_per_graph_stage": 1,
+    "seed_error_bar": "not applicable",
+    "aggregation": "unweighted arithmetic mean over graph1, graph2, and graph3 test ARI"
+  },
+  "claim_boundaries": {
+    "valid": "A deterministic transition-graph ablation under each graph's already validation-selected native DOGMA decoder.",
+    "not_stage_optimized": "Decoder hyperparameters are not retuned for Base, GO, or GO+Ontology; the experiment isolates the transition replacement rather than each stage's best attainable score.",
+    "not_identical_to_baseline_adapter": "The prior graph packet and cumulative stage definitions match the baseline fairness table, but DOGMA retains its iterative native decoder instead of the baselines' one-step alpha=0.25 feature adapter.",
+    "not_confirmatory": "The benchmark test split and native outcome were previously inspected; report these results as post-hoc descriptive evidence."
+  }
+}

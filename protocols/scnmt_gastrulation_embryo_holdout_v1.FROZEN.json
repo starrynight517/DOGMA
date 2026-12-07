@@ -1,0 +1,215 @@
+{
+  "protocol_id": "scnmt-gastrulation-embryo-holdout-v1",
+  "status": "frozen_pre_outcome_data_blocked",
+  "frozen_at_utc": "2026-07-27T04:50:00Z",
+  "freeze_rule": "This file is immutable for the first complete real-data execution. Any revision requires a new protocol_id and cannot replace the v1 result.",
+  "experiment_type": "same-cell triple-omics embryo-holdout transport with a sealed orthogonal endpoint",
+  "claim": {
+    "primary": "On an unseen individual embryo, DOGMA built on fixed RNA candidates and one epigenetic evidence view predicts the other epigenetic view better than matched RNA MNN, fixed fusion, learned fusion, and OT baselines.",
+    "biological": "The predicted endpoint must preserve embryo-level lineage-associated enhancer regulation during exit from pluripotency and germ-layer specification.",
+    "forbidden": [
+      "single-cell ancestor-descendant recovery",
+      "physical lineage tracing",
+      "causal enhancer regulation",
+      "absolute growth, proliferation, death, or source-sink rates",
+      "independent external-cohort validation",
+      "an DOGMA claim if only accessibility or methylation improves a generic fusion baseline"
+    ]
+  },
+  "asset": {
+    "accession": "GSE121708",
+    "publication": "https://doi.org/10.1038/s41586-019-1825-8",
+    "author_repository": "https://github.com/rargelaguet/scnmt_gastrulation",
+    "author_repository_commit": "8227df3b58ca3c9703f6c719ebdcbc3dadebe6d8",
+    "parsed_archive_url": "https://ftp.ebi.ac.uk/pub/databases/scnmt_gastrulation/scnmt_gastrulation.tar.gz",
+    "parsed_archive_bytes": 35585065935,
+    "required_files": [
+      "sample_metadata.txt",
+      "rna/counts.txt.gz or rna/SingleCellExperiment.rds",
+      "accessibility feature-level rate and coverage matrices",
+      "methylation feature-level rate and coverage matrices",
+      "feature genomic annotations"
+    ],
+    "current_gate": "Only metadata is local. Molecular execution is forbidden until all required matrices are present, hashed, and aligned by sample/id_rna/id_acc/id_met.",
+    "observed_metadata": {
+      "profiled_cells": 2976,
+      "triple_qc_cells": 826,
+      "all_unit_labels": 36,
+      "all_individual_embryo_labels": 33,
+      "all_pooled_embryo_labels": 3,
+      "triple_qc_individual_embryo_labels": 25,
+      "triple_qc_pooled_embryo_labels": 3,
+      "individual_triple_qc_cells": 673,
+      "pooled_triple_qc_cells": 153
+    }
+  },
+  "biological_units": {
+    "primary": "individual embryo ID",
+    "pooled_labels": "Any embryo field containing 'mixed' is a pooled collection, never an individual embryo.",
+    "primary_eligibility": "At least 8 cells passing RNA, methylation, and accessibility QC in the same embryo.",
+    "pool_sensitivity": "Pooled collections may be included only in a separately named collection-level sensitivity and never increase the individual-embryo replicate count.",
+    "outer_split": "Leave one complete eligible individual embryo out. All its cells and all values of the sealed endpoint are unavailable to fitting, model selection, evidence reliability, feature selection, normalization, and uncertainty calibration.",
+    "known_imbalance": "At the frozen 8-cell threshold, E5.5 and E6.5 each have only three eligible individual embryos; stage-specific intervals are therefore low-power and cannot alone support the main claim."
+  },
+  "visibility_firewall": {
+    "construction_phase": [
+      "RNA counts from source and target cells",
+      "sample, embryo, plate, stage, and assay QC flags",
+      "gene and feature annotations",
+      "cell identifiers"
+    ],
+    "candidate_freeze": "For every outer fold, RNA representation, candidate support, candidate quota, and candidate SHA256 are persisted before either epigenetic role is opened for the target embryo.",
+    "evidence_phase": "Exactly one target-embryo epigenetic modality is opened as edge evidence after RNA candidates are frozen.",
+    "outcome_phase": "The other target-embryo epigenetic modality remains sealed until every method coupling, posterior interval, selected edge, and artifact hash is persisted.",
+    "always_forbidden_for_construction_or_calibration": [
+      "lineage10x",
+      "lineage10x_2",
+      "author MOFA factors",
+      "author pseudotime",
+      "author dimensional reductions",
+      "target-embryo endpoint rates, coverage, or missingness masks",
+      "feature selection based on the target-embryo endpoint"
+    ],
+    "lineage_label_boundary": "lineage10x was assigned by mapping RNA profiles to an external atlas. It is descriptive only and cannot be treated as independent ground truth."
+  },
+  "role_rotations": [
+    {
+      "rotation": "A",
+      "candidate_modality": "RNA",
+      "evidence_modality": "accessibility",
+      "sealed_outcome": "DNA methylation"
+    },
+    {
+      "rotation": "B",
+      "candidate_modality": "RNA",
+      "evidence_modality": "DNA methylation",
+      "sealed_outcome": "accessibility"
+    }
+  ],
+  "role_rotation_rule": "RNA is never used as a sealed outcome because it defines the fixed candidate support. Both epigenetic rotations must be reported; rotation A is primary and rotation B is a replication/symmetry check.",
+  "feature_sets": {
+    "primary": "Distal E7.5 germ-layer H3K27ac enhancer annotations supplied by the authors, restricted using outer-training embryos only and requiring frozen minimum source coverage.",
+    "secondary": [
+      "promoter +/-200 bp accessibility",
+      "promoter +/-2 kb methylation",
+      "gene body features",
+      "common and lineage-specific H3K4me3 annotations"
+    ],
+    "missingness": "Rates are never zero-filled. Coverage N is retained; prediction and scoring use a fixed minimum covered-cell rule learned from outer-training embryos. The held-out endpoint missingness mask cannot select features.",
+    "normalization": "RNA size factors use RNA counts only. Accessibility and methylation transformations use their own assay and outer-training embryos only. No total computed across the sealed endpoint is visible early."
+  },
+  "tasks": {
+    "primary_same_stage": "For each target embryo, reference cells come from other eligible individual embryos at the same stage. Predict the sealed endpoint in the target embryo.",
+    "secondary_temporal": "For E5.5, E6.5, and E7.5 targets, source cells come from the immediately preceding stage. This is cross-sectional developmental-state transport, not lineage tracing.",
+    "temporal_guard": "A temporal result is interpretable only if it beats same-budget reverse-time and stage-permutation nulls. It cannot replace failure of the primary same-stage method-attribution gate."
+  },
+  "rna_candidates": {
+    "genes": "Autosomal protein-coding genes; remove mitochondrial, ribosomal, sex-chromosome, and ERCC features. Detection and variability filters are fitted on outer-training embryos only.",
+    "representation": "Log-normalized RNA followed by 30-component TruncatedSVD fitted on outer-training reference cells. The held-out embryo is projected without refitting.",
+    "candidate_support": "Union of target-to-reference k=15 RNA neighbors and reciprocal reference-to-target k=15 neighbors, separately within each allowed source embryo block.",
+    "candidate_budget": "All compared methods receive the identical frozen candidate union and select the same number of edges or use the same sparse support and marginals.",
+    "tie_breaking": "Stable lexical sample ID after distance and reciprocal-neighbor rank."
+  },
+  "epigenetic_evidence": {
+    "edge_features": [
+      "covered-feature cosine distance",
+      "covered-feature robust rank correlation",
+      "source-target shared coverage fraction",
+      "evidence-neighbor reciprocity",
+      "RNA/evidence rank disagreement",
+      "local evidence density",
+      "plate-aware missingness indicator"
+    ],
+    "dependency": "Accessibility and methylation arise from the same NOME-seq molecule and are not statistically independent assays. Role rotation is an orthogonal readout relative to RNA, not two independent biological experiments.",
+    "reliability": "A low-capacity hierarchical reliability model is trained only on non-held-out embryos, with stage and feature-set random intercepts and plate as a nuisance stratum.",
+    "uncertainty": "Paired embryo Bayesian bootstrap over calibration embryos; posterior mean and q05 edge weights are persisted.",
+    "corruption": "Within each training embryo and coverage stratum, permute the evidence profiles across cells. Corrupted evidence must receive lower reliability than intact evidence."
+  },
+  "prediction": {
+    "coupling": "Row-normalized sparse coupling for cell-level imputation and embryo-balanced coupling for distributional endpoints. Every embryo contributes total mass one.",
+    "cell_level": "Barycentrically predict the target cell's sealed endpoint from reference/source profiles where the source endpoint is observed.",
+    "embryo_level": "Aggregate predicted and observed distributions within the held-out embryo before biological inference.",
+    "primary_metric": "Coverage-weighted multivariate energy distance between predicted and observed held-out-embryo endpoint profiles in an endpoint PCA fitted only on other embryos; lower is better.",
+    "secondary_metrics": [
+      "coverage-weighted endpoint MAE",
+      "feature-wise Spearman correlation macro-average",
+      "embryo pseudobulk enhancer-program correlation",
+      "90% posterior predictive coverage and interval score"
+    ]
+  },
+  "methods": {
+    "required": [
+      "RNA kNN on the frozen support",
+      "RNA mutual-nearest-neighbor prioritization",
+      "equal-weight RNA plus evidence fusion",
+      "fixed 50/50 rank fusion",
+      "same-input learned ridge/logistic fusion with matched outer training",
+      "RNA-cost balanced sparse Sinkhorn OT",
+      "fused-cost balanced sparse Sinkhorn OT",
+      "unbalanced sparse Sinkhorn OT",
+      "DOGMA posterior mean",
+      "DOGMA posterior q05"
+    ],
+    "parameter_fairness": "All methods use identical cells, genes, epigenetic features, candidate support, source/target marginals, and edge budget. Any baseline able to consume the evidence modality receives it.",
+    "named_method_guard": "A local Sinkhorn implementation is not called Waddington-OT, LineageOT, or another named method unless its official implementation and assumptions are used.",
+    "model_selection": "No endpoint-driven tuning on the held-out embryo. Fixed fusion is predeclared. Learned fusion and DOGMA hyperparameters are selected by nested leave-one-embryo-out training folds."
+  },
+  "nulls_and_ablations": [
+    "evidence permutation within embryo and coverage stratum",
+    "RNA-distance permutation within source-embryo block",
+    "drop evidence modality",
+    "global reliability instead of hierarchical reliability",
+    "posterior mean versus q05",
+    "reverse-time source for E5.5 and E6.5 targets",
+    "complete embryo-stage permutation preserving stage counts",
+    "pool-inclusive collection sensitivity",
+    "leave-one-plate-family-out sensitivity"
+  ],
+  "inference": {
+    "point_estimate": "Equal average over cells within target embryo, then equal macro-average over eligible individual target embryos. Stages are reported separately and as an equal-stage macro-average.",
+    "bootstrap": "Paired stratified bootstrap of complete individual embryos within stage, 10000 replicates. With fewer than five embryos in a stage, report exact fold values and a low-power flag in addition to the interval.",
+    "not_replication": [
+      "cells",
+      "features",
+      "candidate edges",
+      "plates from the same embryo",
+      "seeds",
+      "posterior draws",
+      "pooled embryo labels"
+    ],
+    "multiple_endpoints": "Rotation A primary metric is confirmatory. Rotation B and secondary feature sets use Benjamini-Hochberg correction and cannot rescue a failed primary gate."
+  },
+  "gates": {
+    "data_integrity": "All 826 claimed triple-QC cells must align one-to-one across sample, id_rna, id_acc, and id_met; matrices and annotations must have recorded SHA256 hashes.",
+    "mnn_ambiguity": "RNA MNN must leave non-trivial error: its primary energy distance must be above the assay-specific technical floor estimated from training embryo splits.",
+    "framework_increment": "For rotation A primary energy distance, best required baseline minus DOGMA posterior mean has embryo-paired 95% CI low > 0. DOGMA must separately beat RNA MNN and same-input learned fusion.",
+    "posterior_attribution": "DOGMA posterior beats equal fusion and the evidence-dropped DOGMA ablation. Otherwise any gain is credited to the extra modality, not the framework.",
+    "rotation_replication": "Rotation B point delta against RNA MNN and same-input learned fusion is positive and at least 50% of rotation A's standardized delta.",
+    "corruption": "Intact-minus-corrupted evidence reliability and endpoint performance are positive in at least 75% of eligible individual embryos.",
+    "calibration": "Nominal 90% held-out-embryo predictive coverage is between 0.85 and 0.95 and interval score beats the embryo-bootstrap MNN comparator.",
+    "biological_program": "At least two predeclared lineage-enhancer programs reproduce the primary direction without using lineage10x labels for fitting.",
+    "stop_rule": "Execute the frozen protocol once. If framework_increment or posterior_attribution fails, stop DOGMA attribution on GSE121708; do not search new formulas on its opened endpoints."
+  },
+  "outputs": {
+    "required": [
+      "asset_manifest.json",
+      "outer_splits.csv",
+      "candidate_support.parquet and SHA256",
+      "evidence.parquet",
+      "couplings/ by method and fold",
+      "pre_outcome_manifest.json and SHA256",
+      "embryo_metrics.csv",
+      "paired_comparisons.csv",
+      "corruption_metrics.csv",
+      "REPORT.md"
+    ],
+    "failure_output": "If data are missing or alignment fails, write a blocker report without constructing candidates or reading any endpoint values."
+  },
+  "current_execution_state": {
+    "metadata_audit": "allowed",
+    "molecular_support_construction": "blocked_missing_matrices",
+    "outcome_opened": false,
+    "method_result_available": false,
+    "biological_result_available": false
+  }
+}

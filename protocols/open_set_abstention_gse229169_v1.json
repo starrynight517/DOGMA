@@ -1,0 +1,105 @@
+{
+  "protocol_id": "gse229169-reference-calibrated-open-set-v1",
+  "status": "frozen_before_open_set_scores",
+  "frozen_at_utc": "2026-07-26T17:25:05Z",
+  "freeze_audit": "This protocol was frozen after the closed-set v3 experiment and its endpoint inventory were known, but before any target-LODO confidence score, abstention threshold, natural-unmatched metric, or controlled family-holdout result was computed. It is therefore a pre-frozen secondary experiment, not an external registration and not independent of the closed-set result.",
+  "biological_question": "Can confidence calibrated exclusively within the independent GSE229169 reference identify rhesus dlPFC cells whose annotated state is absent from the deployed reference vocabulary, while retaining accurate mappings for represented cortical families?",
+  "claim_boundary": "The natural endpoint tests vocabulary-unmatched author subclasses, not proof of a new biological state. The controlled endpoint tests gallery-absent canonical families. Neither endpoint establishes causal novelty, lineage novelty, or calibrated probability of biological absence.",
+  "source_experiment": {
+    "protocol_path": "runs/graph3_rhesus_dlpfc_gse229169_fixed_independent_target_prefrozen_20260726/PREDECLARED_PROTOCOL.json",
+    "preoutcome_manifest_path": "runs/graph3_rhesus_dlpfc_gse229169_fixed_independent_target_prefrozen_20260726/PREOUTCOME_SUPPORT_MANIFEST.json",
+    "query_cells": 8000,
+    "query_donors": 4,
+    "target_cells": 6000,
+    "target_biological_donors": 3,
+    "reuse_exact_hash_samples": true
+  },
+  "methods": [
+    "fixed_target_pca_1200",
+    "target_zscored_cosine_1200",
+    "direct_cosine_4000"
+  ],
+  "representation_contract": {
+    "natural_unmatched": "Reconstruct the three source-experiment target-only representations byte-for-byte. Query labels cannot enter representation, support, confidence, or threshold estimation.",
+    "controlled_family_holdout": "For each frozen family, remove every target cell in that family before target-only feature ranking, scaling, and PCA fitting. Refit the representation using retained target cells only; then score every query cell. Target family labels are used only to define the deployed gallery and label its neighbors.",
+    "genes_and_dimensions": {
+      "fixed_target_pca_1200": "1200 retained-target donor-balanced variable genes and 40 PCs",
+      "target_zscored_cosine_1200": "the same 1200 genes, retained-target mean and scale, no projection",
+      "direct_cosine_4000": "4000 retained-target donor-balanced variable genes"
+    },
+    "neighbor_budget": "Eight neighbors independently within each available target donor; ascending cell ID breaks exact ties.",
+    "random_seed": 42
+  },
+  "reference_only_calibration": {
+    "scheme": "Leave one target biological donor out as a pseudo-query and map it only to the other two target donors. Pool the resulting per-cell confidence values after giving each source target donor equal weight.",
+    "known_only_in_controlled_tasks": "For a controlled family holdout, neither calibration sources nor galleries may contain the held-out family.",
+    "target_acceptance": 0.9,
+    "threshold_rule": "For each method and task independently, use the deterministic lower empirical 0.10 quantile of the reference-only composite confidence. Query labels and query confidence distribution are forbidden.",
+    "threshold_tie_rule": "Accept score >= threshold; report realized target-LODO coverage including ties.",
+    "no_query_calibration": true
+  },
+  "confidence_contract": {
+    "distance_confidence": "Median across target-donor galleries of the rank-1 similarity. Convert to a [0,1] empirical percentile using only target-LODO calibration cells.",
+    "family_confidence": "Across all neighbor edges, sum nonnegative softmax weights within canonical target family, normalize to one, and take the largest family mass. The temperature is the reference-only median absolute deviation of rank-1 minus rank-8 similarity, floored at 1e-6. Convert to a reference-only empirical percentile.",
+    "primary_composite": "Minimum of distance-confidence percentile and family-confidence percentile. This conservative AND score is fixed before outcomes.",
+    "prediction": "Canonical target family with maximum weighted mass; lexical family name breaks exact ties.",
+    "reported_sensitivities": [
+      "distance percentile alone",
+      "family-confidence percentile alone",
+      "primary composite"
+    ]
+  },
+  "natural_unmatched_endpoint": {
+    "known_cells": 7472,
+    "unmatched_cells": 528,
+    "unmatched_query_subclasses": {
+      "ADARB2 KCNG1": 131,
+      "Immune": 77,
+      "PC": 238,
+      "SMC": 74,
+      "RB": 8
+    },
+    "rationale": "These five labels were frozen as endpoint-uncovered in v3 because no unambiguous one-to-one target family was declared. ADARB2 KCNG1 may be related to target SNCG and PC/SMC may be related to vascular-mesenchymal target states, so results must be reported per subclass and cannot be called discovery of five novel cell types.",
+    "primary_metrics": [
+      "AUROC for unmatched versus represented",
+      "average precision for unmatched",
+      "unmatched rejection at the reference-calibrated threshold",
+      "represented query coverage",
+      "accepted represented-family accuracy",
+      "selective risk and AURC"
+    ]
+  },
+  "controlled_open_set_endpoint": {
+    "holdout_families": [
+      "ASC",
+      "L2-5 IT",
+      "L6 CT",
+      "L6 IT",
+      "L6b",
+      "LAMP5",
+      "MGC",
+      "ODC",
+      "OPC",
+      "PVALB",
+      "SST",
+      "VIP"
+    ],
+    "selection_rationale": "Use the exhaustive v3 robust-family set: every family has at least 20 cells in every query and target donor. No family is selected from an open-set result.",
+    "known_query_cells": "All v3 endpoint-covered cells not in the held-out family.",
+    "unknown_query_cells": "All v3 endpoint-covered cells in the held-out family.",
+    "metrics": "The natural-unmatched metrics are repeated per holdout; primary summaries equally weight the 12 families and four query donors. Cells are not treated as biological replicates."
+  },
+  "inference": {
+    "bootstrap_replicates": 10000,
+    "natural_bootstrap": "Paired resampling of four query donors; resample cells within donor and unmatched/represented stratum. Report percentile 95% intervals.",
+    "controlled_bootstrap": "Resample the 12 held-out families and four query donors, then resample cells within family, donor, and unknown/known stratum. Report family-donor macro percentile 95% intervals.",
+    "primary_score": "primary composite",
+    "multiplicity": "All methods and both endpoints are reported. No best-method selection is allowed. Gates are evaluated separately per method."
+  },
+  "gates": {
+    "natural_unmatched_signal": "AUROC 95% CI lower bound > 0.5, unmatched rejection >= 0.5, represented query coverage >= 0.8, and accepted represented-family accuracy is not below the no-abstention accuracy.",
+    "controlled_open_set_signal": "Family-donor macro AUROC 95% CI lower bound > 0.5, at least 9 of 12 family point AUROCs exceed 0.5, macro unknown rejection >= 0.5, macro known coverage >= 0.8, and accepted-known accuracy is not below no-abstention accuracy.",
+    "full_abstention_claim": "Both natural and controlled gates pass for the same method without any post-outcome threshold or score change.",
+    "negative_result_policy": "If a gate fails, retain the full per-subclass/per-family table and state that the reference-calibrated abstention layer is insufficient; do not relabel ambiguous natural classes or tune acceptance after inspection."
+  }
+}

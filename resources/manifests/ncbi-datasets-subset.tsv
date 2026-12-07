@@ -1,0 +1,10 @@
+generated_at_utc	2026-07-24T17:02:45.219351+00:00
+source	https://api.ncbi.nlm.nih.gov/datasets/v2/gene/dataset_report
+method	NCBI Datasets v2 paged TSV field projection
+scope	DOGMA taxids 9606,9598,10090,9483,9544
+tax_id	usable_genes	reported_gene_records	gene_go_pairs	base_pages	go_pages	api_version
+9606	192583	192585	297602	193	193	18.33.1
+9598	41931	41950	77552	42	42	18.33.1
+10090	107959	107959	342041	108	108	18.33.1
+9483	44892	44892	73902	45	45	18.33.1
+9544	44894	44894	74288	45	45	18.33.1

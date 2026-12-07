@@ -1,0 +1,187 @@
+{
+  "protocol_id": "celltag-multi-iep-d12-d21-clone-holdout-v1",
+  "status": "frozen",
+  "frozen_at_utc": "2026-07-27T04:48:36Z",
+  "authorization": "The user explicitly requested execution of all proposed biological directions on 2026-07-27.",
+  "analysis_status_at_freeze": "Public-asset and endpoint-coverage feasibility was inspected. No candidate-edge method comparison or DOGMA-versus-baseline outcome was computed before this freeze.",
+  "experiment_type": "replicate-held-out, lineage-barcode-validated D12-to-D21 multimodal neighbor transport pilot",
+  "claim": {
+    "primary": "A reliability-calibrated posterior ranks D12-to-D21 cell-state edges that recover held-out same-clone descendants better than matched MNN and a supervised direct-fusion baseline in an unseen CellTag-multi biological replicate.",
+    "biological_scope": "Direct fibroblast-to-endoderm-progenitor reprogramming, with on-target reprogramming, off-target mesenchymal/dead-end, and transitional outcomes.",
+    "forbidden": [
+      "D3-to-D21 early-fate prediction because the public Figshare subset has no D3 cells",
+      "raw RNA or raw ATAC modeling because the public pilot object contains only an author-generated joint latent representation",
+      "single-cell ancestor identity rather than clonal relatedness",
+      "causal regulation by Zfp281 or TGF-beta",
+      "population-level biological replication beyond the two available CellTag populations",
+      "framework value if DOGMA does not beat the supervised direct-fusion comparator supplied the same features and training-replicate clone supervision"
+    ]
+  },
+  "publication": {
+    "title": "Single-cell lineage capture across genomic modalities with CellTag-multi reveals fate-specific gene regulatory changes",
+    "doi": "https://doi.org/10.1038/s41587-023-01931-4",
+    "geo_superseries": "GSE216521",
+    "rna_subseries": "GSE216518",
+    "atac_subseries": "GSE217119",
+    "figshare_project": "https://figshare.com/projects/CellTag-multi_2023_DataShare/173508",
+    "author_code": "https://github.com/morris-lab/CellTag-multi-2023"
+  },
+  "assets": {
+    "joint_latent": {
+      "path": "./external_assets/celltag_multi_data/b4_cca_obj_40k_proc_rev1.h5ad",
+      "source": "https://ndownloader.figshare.com/files/42549742",
+      "figshare_doi": "https://doi.org/10.6084/m9.figshare.24239353.v1",
+      "bytes": 54295872,
+      "cells": 49076,
+      "dimensions": 30,
+      "representation": "obsm/X_ccal2; author-generated joint CCA latent; not a raw modality"
+    },
+    "clone_endpoint": {
+      "path": "./external_assets/celltag_multi_author_code/clone_tables/b4.rna&atac.r1&2_master_rev1_annotated.csv",
+      "bytes": 5572281,
+      "rows": 42081,
+      "replicate_clones": {
+        "r1": 3068,
+        "r2": 4982
+      },
+      "replicate_clone_overlap": 0
+    },
+    "author_code_commit": "5fd3778bd3b056239b04a583ebf5911242c5f4ed"
+  },
+  "public_asset_boundary": {
+    "full_iep_objects": "The author README states that processed iEP scRNA and scATAC time-course objects are unavailable on Figshare because of size and must be requested from the authors.",
+    "pilot_subset": "The available Figshare object contains D12 and D21 only; D3 cells in the clone table are absent from the latent object.",
+    "next_stage_condition": "A D3-to-D21 raw-modality experiment requires the full objects or reconstruction from GEO raw matrices and is not silently substituted by this pilot."
+  },
+  "visibility_firewall": {
+    "support_phase_allowed": [
+      "cell identifier",
+      "replicate parsed from the identifier",
+      "day",
+      "assay",
+      "obsm/X_ccal2"
+    ],
+    "support_phase_forbidden": [
+      "clone_id",
+      "edge.den",
+      "cell_type",
+      "most_dominant_fate",
+      "state_info",
+      "author UMAP or graph embeddings",
+      "author neighbor graph"
+    ],
+    "training_phase": "Only the training replicate's high-confidence CellTag rows may label calibration candidates. Test-replicate CellTag and fate fields remain unopened until test scores and selections are persisted and hashed.",
+    "evaluation_phase": "After score hashes are fixed, test-replicate CellTag and fate annotations may be opened only for endpoint evaluation.",
+    "unknown_celltags": "Targets without a high-confidence CellTag call remain in construction and ranking. They are unknown, not negative; report a conservative lower bound, known-target coverage, and precision conditional on known targets."
+  },
+  "outer_split": [
+    {
+      "train_replicate": "r1",
+      "test_replicate": "r2"
+    },
+    {
+      "train_replicate": "r2",
+      "test_replicate": "r1"
+    }
+  ],
+  "support": {
+    "source_day": "D12",
+    "target_day": "D21",
+    "replicate_isolation": "Candidates are built within replicate only; no r1-r2 edge is permitted.",
+    "assay_policy": "RNA and ATAC cells share the candidate universe; same-assay status is an allowed evidence feature, not a filter.",
+    "views": {
+      "full": [
+        0,
+        30
+      ],
+      "block_1": [
+        0,
+        10
+      ],
+      "block_2": [
+        10,
+        20
+      ],
+      "block_3": [
+        20,
+        30
+      ]
+    },
+    "normalization": "L2-normalize each view independently.",
+    "candidate_union": "Union of target-centric cosine kNN from the full view and each of three disjoint 10-dimensional blocks.",
+    "candidate_k_per_view": 25,
+    "reverse_k_per_view": 25,
+    "selected_edges_per_source": 5,
+    "tie_break": "descending score, then lexicographic target cell identifier",
+    "features": [
+      "full and blockwise cosine similarities",
+      "full and blockwise normalized forward ranks",
+      "full and blockwise mutual-neighbor indicators",
+      "view support fraction",
+      "mutual support fraction",
+      "similarity mean, minimum, and standard deviation",
+      "rank-score mean",
+      "same-assay indicator",
+      "source and target local density",
+      "absolute density difference"
+    ],
+    "base_kernel": "exp(-(1-full_cosine_similarity)/tau), where tau is the nonzero median full-view forward-neighbor distance within that replicate and uses no endpoint."
+  },
+  "training": {
+    "endpoint_qc": "edge.den >= 0.8; both cells must have observed clone IDs; a positive edge has identical clone IDs.",
+    "eligible_source_clone": "A D12 clone must have at least one observed D21 cell in that replicate. This rule is used only to define training rows or post-freeze evaluation units, never candidate support.",
+    "biological_weighting": "Within each eligible training clone, positives receive total weight 0.5 and known negatives total weight 0.5; each clone has equal total influence.",
+    "base_reliability_model": "StandardScaler plus L2 LogisticRegression(C=1, max_iter=1000, fixed random seed).",
+    "cross_fitting": "Five deterministic SHA256 clone folds within the training replicate produce out-of-fold decision scores.",
+    "probability_calibration": "A fixed one-dimensional Platt logistic model is fitted to clone-balanced out-of-fold scores.",
+    "uncertainty": "Twenty-four training-clone bootstrap reliability refits; report posterior mean and 10th percentile probability.",
+    "forbidden_tuning": "No test-replicate endpoint, method metric, threshold, feature, k, edge budget, regularization, or posterior exponent may be selected after this freeze."
+  },
+  "methods": {
+    "full_knn": "base kernel only",
+    "mnn": "base kernel multiplied by two for a full-view mutual-neighbor edge",
+    "equal_view_fusion": "arithmetic mean of endpoint-free full and blockwise kernels",
+    "supervised_direct": "Platt-calibrated probability from the full training-replicate reliability model; same candidate features and clone supervision as DOGMA",
+    "dogma_posterior_mean": "base kernel multiplied by mean bootstrap calibrated reliability",
+    "dogma_posterior_q10": "base kernel multiplied by the 10th percentile bootstrap calibrated reliability"
+  },
+  "endpoints": {
+    "primary": "Clone-balanced conservative same-clone transport mass among five frozen selected edges; unknown target CellTags contribute zero to the lower bound.",
+    "secondary": [
+      "clone-balanced any-known-descendant hit rate at five edges",
+      "clone-balanced high-confidence CellTag target coverage",
+      "same-clone precision conditional on selected high-confidence tagged targets",
+      "clone-balanced dominant D21 fate accuracy and multiclass Brier score",
+      "known-candidate edge AUROC and average precision as non-replicated diagnostics"
+    ],
+    "unit": "Clone is the conditional bootstrap unit. Cells, edges, dimensions, assays, lanes, and bootstrap draws are not biological replicates."
+  },
+  "inference": {
+    "clone_bootstrap_replicates": 2000,
+    "seed": 42,
+    "fold_reporting": "Report r1-to-r2 and r2-to-r1 separately before any macro average.",
+    "limitation": "Two biological replicates permit a directional replication check but not a defensible population-level confidence interval. Clone-bootstrap intervals are conditional on these experiments."
+  },
+  "gates": {
+    "mnn_increment": "DOGMA posterior q10 minus MNN primary metric is positive in both outer directions and each conditional paired clone-bootstrap 95% lower bound is above zero.",
+    "framework_increment": "DOGMA posterior q10 minus supervised_direct primary metric is positive in both directions and each conditional paired clone-bootstrap 95% lower bound is above zero.",
+    "fate_consistency": "DOGMA posterior q10 does not reduce dominant-fate accuracy or worsen multiclass Brier score versus the best comparator in either direction.",
+    "full_pilot_success": "All mnn_increment, framework_increment, and fate_consistency gates pass without protocol modification.",
+    "stop_rule": "Execute this frozen pilot once. A failed framework_increment gate is a negative CellTag-multi pilot and must not be rescued by tuning on these test endpoints."
+  },
+  "implementation": {
+    "runner": "dogma_code/run_celltag_multi_clone_transport_pilot.py",
+    "output": "runs/celltag_multi_iep_d12_d21_clone_holdout_v1",
+    "required_audits": [
+      "asset hashes",
+      "support persisted and hashed before endpoint load",
+      "no cross-replicate candidates",
+      "exact candidate and selected-edge identity across methods",
+      "training/test clone disjointness",
+      "test score and selection hashes before test endpoint load",
+      "unknown CellTags never labeled as negatives",
+      "clone-balanced metric aggregation"
+    ]
+  },
+  "claim_boundary": "Passing would show that DOGMA adds value for recovering held-out clonal relatedness across D12-to-D21 state transport in two CellTag-multi iEP populations using a fixed author joint latent. It would not establish D3 fate prediction, raw multimodal integration, causal regulation, or generalization to animals or patients."
+}

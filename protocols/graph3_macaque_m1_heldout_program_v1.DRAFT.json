@@ -1,0 +1,162 @@
+{
+  "protocol_id": "graph3-macaque-m1-heldout-program-v1",
+  "status": "draft_do_not_execute",
+  "approval_required": "Root must review, set status=frozen, add frozen_at_utc, and hash this file before any evaluation-gene expression is read.",
+  "analysis_status": "Only file dimensions, raw-count format, donor counts, gene-symbol inventories, and membership of the pre-specified program genes were inspected. No support, mapping, label, evaluation-gene expression, or held-out endpoint was computed.",
+  "claim": {
+    "primary": "A target-only fixed projection transports conserved transcriptional programs from MTG to an independent M1 query across primate species.",
+    "secondary": "The same direction replicates for an independent M1 query mapped to same-species MTG.",
+    "forbidden": [
+      "cell-type identity accuracy as a primary endpoint",
+      "direct axonal projection or electrophysiology",
+      "lineage, causality, or temporal transport",
+      "DOGMA topology value unless separately established"
+    ]
+  },
+  "assets": {
+    "query_macaque_m1": {
+      "cells": 4837,
+      "donors": {
+        "Q19.26.002": 1601,
+        "Q19.26.003": 1174,
+        "Q19.26.008": 2062
+      }
+    },
+    "primary_target_marmoset_mtg": {
+      "cells": 2500,
+      "donors": {
+        "bi005": 824,
+        "bi006": 1065,
+        "bi007": 611
+      }
+    },
+    "secondary_target_macaque_mtg": {
+      "cells": 2500,
+      "donors": {
+        "Q19.26.010": 814,
+        "Q19.26.011": 908,
+        "Q19.26.015": 778
+      }
+    },
+    "common_uppercase_gene_symbols": 11260,
+    "expression_format": "integer raw counts in X for all three assets"
+  },
+  "visibility": {
+    "author_labels": "forbidden for the entire experiment, including diagnostics and reporting",
+    "evaluation_gene_expression": "forbidden until every method's support edges are persisted and hashed",
+    "support_phase_allowed": [
+      "support-gene raw counts",
+      "gene symbols",
+      "species",
+      "donor_id",
+      "cell identifiers"
+    ]
+  },
+  "evaluation_programs": {
+    "projection_laminar_identity": {
+      "intratelencephalic": [
+        "CUX1",
+        "CUX2",
+        "RORB",
+        "SATB2",
+        "FOXP1"
+      ],
+      "corticofugal_deep_layer": [
+        "BCL11B",
+        "TLE4",
+        "FOXP2",
+        "CRYM",
+        "TBR1",
+        "SULF2",
+        "ETV1"
+      ]
+    },
+    "neuronal_function": {
+      "glutamatergic_synaptic": [
+        "SLC17A7",
+        "CAMK2A",
+        "GRIN1",
+        "GRIN2A",
+        "GRIA1",
+        "GRIA2",
+        "SYT1",
+        "SNAP25",
+        "DLG4",
+        "STX1A"
+      ],
+      "membrane_excitability": [
+        "SCN1A",
+        "SCN2A",
+        "SCN8A",
+        "KCNQ2",
+        "KCNQ3",
+        "KCNC1",
+        "KCNC2",
+        "CACNA1C",
+        "HCN1",
+        "HCN2",
+        "ATP1A3"
+      ]
+    }
+  },
+  "gene_partition": {
+    "evaluation_gene_count": 33,
+    "support_universe": "intersection of uppercase unique gene symbols across all three assets",
+    "remove_from_support": [
+      "all 33 evaluation genes",
+      "symbols matching ^RPL or ^RPS",
+      "symbols matching ^MT-",
+      "MALAT1",
+      "XIST",
+      "RPS4Y1",
+      "DDX3Y",
+      "KDM5D",
+      "UTY",
+      "ZFY",
+      "EIF1AY",
+      "USP9Y"
+    ],
+    "support_selection": "Within each target scope, rank eligible genes by equal-target-donor-weighted variance after log1p(CP10K); retain the fixed top 1200. Query expression cannot affect eligibility, ranking, centering, scaling, or component fitting in the primary arm.",
+    "fairness": "Use the same target-selected 1200 genes for fixed PCA, fair transductive PCA, and 1200-gene cosine. The 4000-gene cosine uses the same target-only ranking rule and exclusions."
+  },
+  "methods": {
+    "fixed_target_pca_knn": "Primary. Fit donor-balanced mean, scale, and 40 weighted PCA components on target only; project query through that frozen transform.",
+    "transductive_joint_pca_knn": "Fit 40 donor-balanced PCA components jointly on query and target using the same target-selected 1200 genes.",
+    "scmap_like_cosine_1200": "Direct cosine kNN on log1p(CP10K) for the same 1200 support genes.",
+    "shared_gene_cosine_4000": "Direct cosine kNN on the target-ranked top 4000 support genes.",
+    "target_donor_mean": "No cell-specific mapping; predicts the target donor's held-out-gene mean.",
+    "donor_matched_random": "Random target cells within target donor, using the same edge quota."
+  },
+  "matching": {
+    "edge_quota_per_source_target_donor": 8,
+    "distance_weight": "softmax of negative cosine distance with temperature 0.1, fixed before outcomes",
+    "tie_break": "target cell identifier ascending"
+  },
+  "heldout_prediction": {
+    "normalization": "For evaluation only, log1p(CP10K), then z-score each evaluation gene within each biological donor separately.",
+    "prediction": "Distance-weighted mean of the eight selected target-cell z scores, independently for every target donor.",
+    "primary_unit": "source donor x target donor x evaluation gene",
+    "primary_metric": "cross-domain R2 = 1 - SSE/SST within the source-donor query cells",
+    "secondary_metrics": [
+      "within-source-donor Spearman correlation for each gene",
+      "within-source-donor Spearman correlation for each of four cell-wise program scores"
+    ],
+    "macro_average": "Equal weight to genes within subprogram, subprograms within biological family, biological families, and source-donor x target-donor blocks."
+  },
+  "inference": {
+    "bootstrap_replicates": 10000,
+    "bootstrap": "Paired cross-classified resampling of source donors, target donors, genes within subprogram, then source cells within sampled source donor; method pairing is preserved.",
+    "permutations": 1000,
+    "null": "Within each target donor, permute target-cell evaluation vectors with one shared row permutation across all 33 genes; support edges remain fixed.",
+    "multiplicity": "Holm correction across the two biological-family gates.",
+    "replication_rule": "A positive mean paired delta is required separately for every source donor and every target donor; genes do not count as animal replication."
+  },
+  "gates": {
+    "family_primary": "For fixed_target_pca_knn versus both target_donor_mean and shared_gene_cosine_4000 in the primary cross-species scope: paired 95% CI low > 0 for macro R2, permutation p <= 0.01 after Holm, positive delta for every source donor and every target donor, and positive program-score correlation.",
+    "family_replication": "The corresponding family-level delta and program-score correlation are positive in the secondary same-species scope for every source donor and every target donor.",
+    "full_biological_value": "Both projection_laminar_identity and neuronal_function pass family_primary and family_replication.",
+    "fixed_projection_value": "fixed_target_pca_knn beats shared_gene_cosine_4000; transductive performance cannot substitute for this gate.",
+    "transduction_audit": "Report fixed minus transductive paired deltas without using them to tune or select the claim."
+  },
+  "claim_boundary": "All endpoints are held-out genes from the same RNA assay. Passing supports non-circular transcriptional-program transport across donors, collection, region, and species; it is not independent-modality validation. The target atlas is reused and there are only three animals on each donor axis. Within-donor standardization tests relative cellular programs, not absolute cross-species abundance."
+}

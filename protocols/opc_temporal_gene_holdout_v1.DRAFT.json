@@ -1,0 +1,176 @@
+{
+  "protocol_id": "opc-temporal-gene-holdout-v1",
+  "status": "frozen",
+  "frozen_at_utc": "2026-07-27T04:39:18Z",
+  "approval": "User explicitly approved trying all prioritized directions on 2026-07-27; root reviewed and froze this protocol before opening any outcome-gene values.",
+  "activation_condition": "Satisfied: the user explicitly requested execution after the independent primate-brain and raw-ADT studies failed to establish framework increment.",
+  "analysis_status": "Feasibility inspection covered file dimensions, raw-count format, design metadata, and existing reports. No new gene-expression endpoint, coupling, prediction, or method comparison was computed. The seven final_identity states and the 17 markers used by the prior OPC audit are known outcomes and are excluded from this protocol.",
+  "experiment_type": "target-assisted held-out-gene temporal distribution coupling",
+  "not_a_forecast": "Target-donor construction-gene expression is visible when support is built. This is not rolling-origin prediction of an unobserved future animal. A genuine P720 forecast has only five target donors and is outside this protocol.",
+  "claim": {
+    "primary": "Across adjacent physical ages, a DOGMA coupling recovers unmeasured transcriptomic programs in held-out OPC donors better than matched expression, regression, and optimal-transport baselines.",
+    "biological_scope": "Cross-sectional D1 population/state coupling relevant to age-associated loss of OPC differentiation and remyelination capacity.",
+    "forbidden": [
+      "single-cell lineage or ancestor-descendant recovery",
+      "RNA velocity or longitudinal forecasting",
+      "causal aging mechanism",
+      "absolute abundance, proliferation, death, or source/sink",
+      "independent-modality validation",
+      "full DOGMA value if only an expression or OT baseline passes"
+    ]
+  },
+  "asset": {
+    "path": "./data/datasets/graph1/Mus musculus.h5ad",
+    "cells": 38807,
+    "raw_genes": 51727,
+    "raw_expression": "integer counts in raw.X; X is log-normalized and must not be used",
+    "donors_by_age": {
+      "P30": 6,
+      "P180": 4,
+      "P360": 5,
+      "P720": 5
+    },
+    "target_donors": 14,
+    "adjacent_source_target_donor_blocks": 69,
+    "covariates": [
+      "donor_id",
+      "batch",
+      "sex",
+      "new_age"
+    ],
+    "publication": "https://doi.org/10.1038/s43587-025-00840-2"
+  },
+  "visibility": {
+    "always_forbidden": [
+      "X_PCA",
+      "X_UMAP",
+      "final_identity",
+      "new_identity"
+    ],
+    "support_phase_allowed": [
+      "construction-gene raw counts",
+      "gene annotations",
+      "donor_id",
+      "batch",
+      "sex",
+      "physical age",
+      "cell identifiers"
+    ],
+    "calibration_phase_allowed": "Calibration-gene counts may be opened only after support and metacell membership are persisted and hashed.",
+    "outcome_phase_allowed": "Outcome-gene counts may be opened only after candidate support, cross-fitted reliability, and posterior couplings are persisted and hashed.",
+    "normalization_firewall": "Construction uses construction-gene totals only; Total_UMIs and any size factor derived from all genes are forbidden before outcome evaluation."
+  },
+  "gene_roles": {
+    "universe": "Unique autosomal protein-coding Ensembl genes; remove mitochondrial and ribosomal symbols and the 17 markers used in run_opc_physical_time_audit.py.",
+    "partition": "SHA256(Ensembl gene id + protocol_id) modulo 10: buckets 0-5 construction, 6-7 calibration, 8-9 outcome.",
+    "eligibility": "Any detection or variability filter is fitted from allowed training/reference donors only and recorded per fold. Target outcome counts cannot determine eligibility.",
+    "technical_repeats": "Gene blocks and genes are not biological replicates and are never used as the sole bootstrap unit."
+  },
+  "support": {
+    "normalization": "Construction-gene CP10K followed by log1p, using construction-gene totals only.",
+    "representation": "Three disjoint construction-gene blocks, each with a donor-balanced 20-component TruncatedSVD; a donor-balanced 50-component SVD on their union is the common expression space.",
+    "metacells": "Donor-local deterministic MiniBatchKMeans in the 50-component construction space; count per donor is min(64, max(16, floor(n_cells/50))). Membership is frozen before calibration or outcome genes are read.",
+    "age_pairs": [
+      "P30->P180",
+      "P180->P360",
+      "P360->P720"
+    ],
+    "candidate_union": "For every source-donor x target-donor block, union target-centric k=8 neighbors from each of the three construction blocks, with deterministic cell-id tie breaking.",
+    "evidence_features": [
+      "blockwise cosine distance and rank",
+      "mutual-neighbor indicators",
+      "three-block agreement",
+      "source and target local density",
+      "evidence-rank dispersion"
+    ],
+    "mass_semantics": "Each donor has total mass one; within-donor metacell mass follows captured-cell count. This is observed-sample mass, not absolute biological abundance."
+  },
+  "calibrated_transport": {
+    "reliability_target": "Calibration-gene coherence on candidate edges in non-held-out target donors.",
+    "outer_split": "Leave one complete target donor out. Reliability parameters for that donor use no calibration or outcome value from that donor.",
+    "model": "Fixed standardized ridge/logistic reliability model with alpha=10; no endpoint-driven hyperparameter search.",
+    "uncertainty": "Forty-eight paired Bayesian-bootstrap fits over source-donor x target-donor training blocks.",
+    "posterior": "Multiply the construction-space expression kernel by cross-fitted reliability, then apply sparse Sinkhorn scaling with the same marginals and support budget used by comparator couplings.",
+    "reported_versions": [
+      "posterior_mean",
+      "posterior_q05",
+      "expression_only",
+      "equal_candidate_union"
+    ]
+  },
+  "outcome_prediction": {
+    "prediction": "After posterior hashes are fixed, transport source metacell outcome-gene profiles barycentrically to target metacells.",
+    "common_age_residual": "If used, estimate one gene-wise residual correction from other donors at the same target age and apply the identical correction to every transport method. It is fitted independently inside each outer fold.",
+    "primary_metric": "Weighted multivariate energy distance between predicted and observed target-metacell distributions in an outcome-gene PCA fitted only on outer-training donors; lower is better.",
+    "secondary_metrics": [
+      "target-donor pseudobulk standardized MAE",
+      "target-donor outcome-program correlation",
+      "90% posterior-predictive coverage and interval score for donor x gene means"
+    ],
+    "biological_secondary": "Pre-specified HIF-1alpha, Wnt, inflammatory, differentiation, and myelination gene programs may be reported only when at least 10 outcome-role genes remain. These source-informed endpoints are interpretation, not independent confirmation."
+  },
+  "baselines": {
+    "same_visible_genes_and_metacells": [
+      "target-centric expression kNN",
+      "mutual nearest neighbors",
+      "equal candidate union",
+      "balanced entropic Sinkhorn OT",
+      "unbalanced entropic Sinkhorn OT",
+      "expression-only sparse posterior",
+      "target-age training-donor distribution",
+      "outer-donor construction-to-outcome ridge",
+      "fixed 50/50 ridge plus best-OT ensemble"
+    ],
+    "ot_parameters": "Cost and entropy scale are fixed from construction-space median distances; unbalanced marginal relaxation is fixed before outcomes.",
+    "naming_guard": "A local Sinkhorn implementation must not be described as a reproduction of Waddington-OT, CellOT, or another named dynamics method."
+  },
+  "nulls": {
+    "donor_age_permutation": "Permute complete donor age labels, preserve age counts, and rerun the full allowed pipeline.",
+    "reverse_time": "For P180 and P360 target donors, use the adjacent later-age source with matched donor mass and method budget.",
+    "evidence_corruption": [
+      "permute reliability across candidates within donor block",
+      "permute one construction block across cells",
+      "drop each construction block in turn"
+    ]
+  },
+  "inference": {
+    "bootstrap_replicates": 10000,
+    "bootstrap": "Paired stratified two-way bootstrap over source donors and target donors within age pair. Cells, metacells, edges, genes, and posterior samples do not count as biological replication.",
+    "point_estimate": "Equal average over source donors within each target donor, then equal macro-average over the 14 target donors.",
+    "strata": [
+      "P180",
+      "P360",
+      "P720"
+    ],
+    "sensitivity": [
+      "leave one eligible batch out",
+      "male-only and female-only target-donor summaries",
+      "source-donor jackknife",
+      "with and without common age residual"
+    ]
+  },
+  "gates": {
+    "primary_method_value": "For primary energy distance, best-baseline minus posterior has paired two-way 95% CI low > 0 against every named strong baseline.",
+    "replication": "The primary delta is positive at P180, P360, and P720 separately and is not reversed by any eligible leave-one-batch or source-donor-jackknife analysis.",
+    "direction": "Correct-time coupling beats donor-age permutation; on P180 and P360 it also beats the matched reverse-time null.",
+    "posterior_attribution": "Posterior beats expression_only and equal_candidate_union. Otherwise any gain is credited to representation or OT, not evidence calibration.",
+    "uncertainty": "Nominal 90% coverage is between 0.85 and 0.95 and interval score is lower than bootstrap OT.",
+    "full_biological_value": "All primary, replication, direction, posterior-attribution, and uncertainty gates pass without endpoint-driven modification.",
+    "stop_rule": "Run this frozen protocol once. If full_biological_value is false, stop OPC method attribution on this cohort."
+  },
+  "implementation": {
+    "runner_does_not_exist": true,
+    "proposed_runner": "dogma_code/run_opc_temporal_gene_holdout_transport.py",
+    "proposed_tests": "dogma_code/tests/test_opc_temporal_gene_holdout_transport.py",
+    "proposed_output": "runs/opc_temporal_gene_holdout_prefrozen_20260726",
+    "required_audits": [
+      "gene-role disjointness",
+      "forbidden-field access guard",
+      "support and posterior pre-outcome hashes",
+      "exact method mass and candidate-budget equality",
+      "outer target-donor isolation",
+      "paired two-way bootstrap identity test"
+    ]
+  },
+  "claim_boundary": "Passing would provide a donor-replicated D1 argument that DOGMA preserves age-associated OPC transcriptomic distributions under a strict held-out-gene assay. The endpoint remains the same RNA experiment, target support expression is visible, and the cohort is cross-sectional; this protocol cannot establish future-animal prediction, lineage, causality, or absolute population dynamics."
+}

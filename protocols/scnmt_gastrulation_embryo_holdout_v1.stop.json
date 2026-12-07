@@ -1,0 +1,15 @@
+{
+  "protocol_id": "scnmt-gastrulation-embryo-holdout-v1",
+  "status": "stopped_by_user_before_molecular_data_acquisition",
+  "stopped_at_utc_date": "2026-07-28",
+  "reason": "The user explicitly instructed that the 33.14 GiB scNMT molecular archive must not be downloaded.",
+  "downloaded_assets_deleted_at_utc_date": "2026-07-28",
+  "deleted_asset_paths": [
+    "external_data/GSE121708",
+    "external_assets/scnmt_gastrulation_author_code"
+  ],
+  "retained_local_records": "Frozen protocol, audit code, audit report, and this stop record are retained because they are locally generated research records rather than downloaded molecular assets.",
+  "molecular_outcome_opened": false,
+  "method_result_available": false,
+  "interpretation": "This is a data-acquisition stop, not a negative DOGMA result. Do not resume the archive download without a new explicit user instruction."
+}
